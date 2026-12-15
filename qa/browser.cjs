@@ -22,7 +22,7 @@ async function logout(page) {
   await page.getByRole('heading', { name: 'Connexion' }).waitFor();
 }
 async function stock(page, expected) {
-  const row = page.getByRole('row').filter({ hasText: sku });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: sku, exact: true }) });
   await row.getByRole('cell', { name: String(expected), exact: true }).waitFor();
   return row;
 }
@@ -38,6 +38,29 @@ async function stock(page, expected) {
     await page.getByLabel('Stock initial').fill('1');
     await page.getByRole('button', { name: 'Créer le produit' }).click();
     await stock(page, 1);
+    const secondSku = sku + '-DENSE';
+    await page.getByLabel('Référence (SKU)').fill(secondSku);
+    await page.getByLabel('Nom du produit').fill('Étagère haute');
+    await page.getByLabel('Stock initial').fill('6');
+    await page.getByRole('button', { name: 'Créer le produit' }).click();
+    const search = page.getByRole('searchbox', { name: 'Rechercher un produit' });
+    const low = page.getByRole('checkbox', { name: 'Stock faible' });
+    const firstItem = page.getByRole('row').filter({ has: page.getByRole('cell', { name: sku, exact: true }) });
+    const secondItem = page.getByRole('row').filter({ has: page.getByRole('cell', { name: secondSku, exact: true }) });
+    await secondItem.waitFor();
+    await search.fill('  ETAGERE  ');
+    await secondItem.waitFor();
+    assert.equal(await firstItem.count(), 0, 'Search ignores case, spaces and accents');
+    await low.check();
+    await page.getByText('Aucun produit ne correspond aux filtres.', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Effacer les filtres' }).click();
+    await firstItem.waitFor();
+    await secondItem.waitFor();
+    await low.check();
+    assert.equal(await secondItem.count(), 0, 'Six units are outside the low-stock filter');
+    await search.fill(sku.toLowerCase());
+    await firstItem.waitFor();
+    await page.getByRole('button', { name: 'Effacer les filtres' }).click();
     if (capture) {
       await fs.mkdir(capture, { recursive: true });
       await page.screenshot({ path: capture + '/01-catalogue.png', fullPage: true });
@@ -45,11 +68,12 @@ async function stock(page, expected) {
     await logout(page);
     await login(page, 'operator', operatorPassword);
     assert.equal(await page.getByRole('button', { name: 'Créer le produit' }).count(), 0);
+    await page.getByRole('checkbox', { name: 'Stock faible' }).check();
     await (await stock(page, 1)).getByRole('button', { name: 'Réserver' }).click();
     await page.getByRole('button', { name: 'Confirmer la réservation' }).click();
     await stock(page, 0);
     await page.getByRole('button', { name: 'Réservations', exact: true }).click();
-    const reservation = page.getByRole('row').filter({ hasText: sku });
+    const reservation = page.getByRole('row').filter({ has: page.getByRole('cell', { name: sku, exact: true }) });
     await reservation.getByText('En attente', { exact: true }).waitFor();
     if (capture) await page.screenshot({ path: capture + '/02-reservations.png', fullPage: true });
     await reservation.getByRole('button', { name: 'Annuler' }).click();
