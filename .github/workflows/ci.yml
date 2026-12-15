@@ -30,6 +30,10 @@ jobs:
       - run: mvn -B -ntp -f backend/pom.xml verify
       - run: npm ci && npm run build
         working-directory: frontend
+      - name: Stage the Spring Boot JAR built by mvn verify
+        run: |
+          install -Dm644 backend/target/stockguard-*.jar .ci-dist/application.jar
+          test -s .ci-dist/application.jar
       - name: Fabricate temporary local credentials
         run: |
           {
@@ -37,8 +41,8 @@ jobs:
             echo "STOCK_MANAGER_PASSWORD=$(openssl rand -hex 24)"
             echo "STOCK_OPERATOR_PASSWORD=$(openssl rand -hex 24)"
           } > .env
-      - run: docker compose -f compose.yaml -f compose.scale.yaml config --quiet
-      - run: docker compose -f compose.yaml -f compose.scale.yaml up --build --wait --wait-timeout 180
+      - run: docker compose -f compose.yaml -f compose.scale.yaml -f compose.ci.yaml config --quiet
+      - run: docker compose -f compose.yaml -f compose.scale.yaml -f compose.ci.yaml up --build --wait --wait-timeout 180
       - name: Same-origin HTTP smoke test through proxy
         run: |
           set -a
@@ -48,8 +52,8 @@ jobs:
       - name: Logs on failure
         if: failure()
         run: |
-          if [ -f .env ]; then docker compose -f compose.yaml -f compose.scale.yaml logs --no-color --tail=80; fi
+          if [ -f .env ]; then docker compose -f compose.yaml -f compose.scale.yaml -f compose.ci.yaml logs --no-color --tail=80; fi
       - name: Destroy ephemeral CI stack
         if: always()
         run: |
-          if [ -f .env ]; then docker compose -f compose.yaml -f compose.scale.yaml down -v; fi
+          if [ -f .env ]; then docker compose -f compose.yaml -f compose.scale.yaml -f compose.ci.yaml down -v; fi

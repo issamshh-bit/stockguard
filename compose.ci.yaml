@@ -1,0 +1,5 @@
+# CI-only packaging: reuse the JAR already built and tested on the runner.
+services:
+  backend:
+    build:
+      target: ci-runtime
