@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+**/node_modules/
+**/target/
+**/dist/
+**/playwright-report/
+**/test-results/
+.idea/
+.DS_Store
+
+__pycache__/
+*.pyc

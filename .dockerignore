@@ -1,0 +1,9 @@
+.git
+.github
+.env
+.env.*
+**/target
+**/node_modules
+**/dist
+**/playwright-report
+**/test-results
