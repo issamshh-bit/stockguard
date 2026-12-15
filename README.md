@@ -25,7 +25,7 @@ flowchart LR
     M[Prometheus] -. métriques .-> A
 ```
 
-- **Interface** : catalogue, formulaires, réservations, historique. Les décisions de stock proviennent toujours de l’API.
+- **Interface** : catalogue, recherche par nom ou SKU, filtre de stock faible (de 0 à 5 unités incluses), formulaires, réservations, historique. Les filtres portent sur les articles déjà chargés et ne modifient pas les totaux du tableau de bord. Les décisions de stock proviennent toujours de l’API.
 - **API** : controllers pour le contrat HTTP, service transactionnel pour les règles métier, SQL paramétré via Spring JDBC. L’expiration et l’annulation concurrentes reposent sur une transition conditionnelle ; une réservation ne remet pas deux fois les unités en stock.
 - **Sécurité** : authentification Spring Security, mots de passe hachés, rôles vérifiés au serveur, protection CSRF et session côté serveur. Les identifiants locaux sont créés par variables d’environnement et ne sont pas inclus dans le dépôt. Changer les variables sur une base déjà initialisée ne change pas les mots de passe déjà enregistrés.
 - **Disponibilité** : une requête qui réserve des unités décide dans PostgreSQL, jamais à partir d’une réponse en cache. En cas de stock insuffisant, l’API retourne 409.

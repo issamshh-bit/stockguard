@@ -136,3 +136,10 @@ input { min-width: 0; width: 100%; padding: .62rem .65rem; border: 1px solid #92
   .catalog-panel td:last-child, .catalog-panel th:nth-child(4) { width: 32% }
   .catalog-panel td button { font-size: .72rem; white-space: normal; max-width: 100%; padding: .43rem .3rem; overflow-wrap: anywhere }
 }
+
+.catalog-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin-bottom: .65rem }
+.catalog-tools > label:first-child { flex: 1 1 13rem; min-width: 0 }
+.catalog-tools .catalog-stock { display: flex; align-items: center; gap: .5rem; min-height: 2.65rem; padding-inline: .5rem }
+.catalog-stock input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent) }
+.catalog-count { margin: 0 0 .75rem; font-size: .83rem }
+@media (max-width: 500px) { .catalog-tools > label:first-child { flex-basis: 100% } }
