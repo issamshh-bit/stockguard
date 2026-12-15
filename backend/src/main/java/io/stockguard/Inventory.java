@@ -48,7 +48,7 @@ class InventoryController {
     Reservation reserve(@Valid @RequestBody NewReservation n,Authentication a){return inventory.reserve(n,a.getName());}
     @PostMapping("/reservations/{id}/confirm") Reservation confirm(@PathVariable UUID id,Authentication a){return inventory.change(id,"CONFIRMED",a.getName());}
     @PostMapping("/reservations/{id}/cancel") Reservation cancel(@PathVariable UUID id,Authentication a){return inventory.change(id,"CANCELLED",a.getName());}
-    @GetMapping("/movements") List<Movement> movements(){return inventory.movements();}
+    @GetMapping("/movements") List<Movement> movements(@RequestParam(name="productId",required=false) UUID productId){return inventory.movements(productId);}
 }
 
 @Service
@@ -62,8 +62,11 @@ class Inventory {
 
     List<Product> products(){return db.sql("select id,sku,name,available from products order by sku").query(PR).list();}
     List<Reservation> reservations(){return db.sql(RES+"order by r.created_at desc,r.id limit 250").query(RR).list();}
-    List<Movement> movements(){
-        return db.sql("select m.id,m.product_id,p.sku,m.type,m.quantity,m.actor,m.created_at from movements m join products p on p.id=m.product_id order by m.id desc limit 250")
+    List<Movement> movements(UUID productId){
+        var query=db.sql("select m.id,m.product_id,p.sku,m.type,m.quantity,m.actor,m.created_at from movements m join products p on p.id=m.product_id "
+            +(productId==null?"":"where m.product_id=:productId ")+"order by m.id desc limit 250");
+        if(productId!=null)query=query.param("productId",productId);
+        return query
             .query((r,i)->new Movement(r.getLong(1),r.getObject(2,UUID.class),r.getString(3),r.getString(4),r.getInt(5),r.getString(6),r.getObject(7,OffsetDateTime.class))).list();
     }
     private Product product(UUID id){
