@@ -143,3 +143,7 @@ input { min-width: 0; width: 100%; padding: .62rem .65rem; border: 1px solid #92
 .catalog-stock input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent) }
 .catalog-count { margin: 0 0 .75rem; font-size: .83rem }
 @media (max-width: 500px) { .catalog-tools > label:first-child { flex-basis: 100% } }
+
+.catalog-tools select { width: 100%; padding: .62rem .65rem; border: 1px solid #92968a; border-radius: 2px; color: var(--ink); background: #fffefb; font: inherit }
+.catalog-tools select:focus-visible, .panel h2:focus-visible { outline: 3px solid #146291; outline-offset: 3px }
+button.sku-link, button.sku-link:hover:not(:disabled) { padding: .2rem .15rem; text-decoration: underline; text-underline-offset: .15em; color: var(--accent-deep); background: transparent; border-color: transparent; font: inherit; overflow-wrap: anywhere; max-width: 100% }

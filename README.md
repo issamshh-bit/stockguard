@@ -63,3 +63,9 @@ Deux réplicas ne rendent pas Redis ni PostgreSQL hautement disponibles. Une am�
 
 - [Scénarios et limites de validation](docs/VALIDATION.md)
 - [Validation Docker sur Windows et résultats du test de charge](docs/VALIDATION-WINDOWS.md)
+
+### Historique par produit
+
+Dans le catalogue, cliquer sur un SKU ouvre les mouvements du produit. Le filtre peut aussi être modifié dans la vue Mouvements.
+
+`GET /api/movements?productId=<UUID>` sélectionne le produit côté PostgreSQL avant de limiter les résultats à ses 250 derniers mouvements. Sans paramètre, la limite de 250 s'applique à la vue globale. La migration Flyway V2 ajoute un index pour cette recherche. Aucun changement de quantité, de réservation ou de permissions n'est introduit.

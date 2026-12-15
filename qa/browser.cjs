@@ -22,7 +22,7 @@ async function logout(page) {
   await page.getByRole('heading', { name: 'Connexion' }).waitFor();
 }
 async function stock(page, expected) {
-  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: sku, exact: true }) });
+  const row = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'Voir les mouvements de '+sku, exact: true }) });
   await row.getByRole('cell', { name: String(expected), exact: true }).waitFor();
   return row;
 }
@@ -45,8 +45,8 @@ async function stock(page, expected) {
     await page.getByRole('button', { name: 'Créer le produit' }).click();
     const search = page.getByRole('searchbox', { name: 'Rechercher un produit' });
     const low = page.getByRole('checkbox', { name: 'Stock faible' });
-    const firstItem = page.getByRole('row').filter({ has: page.getByRole('cell', { name: sku, exact: true }) });
-    const secondItem = page.getByRole('row').filter({ has: page.getByRole('cell', { name: secondSku, exact: true }) });
+    const firstItem = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'Voir les mouvements de '+sku, exact: true }) });
+    const secondItem = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'Voir les mouvements de '+secondSku, exact: true }) });
     await secondItem.waitFor();
     await search.fill('  ETAGERE  ');
     await secondItem.waitFor();
@@ -80,8 +80,22 @@ async function stock(page, expected) {
     await reservation.getByText('Annulée', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Catalogue', exact: true }).click();
     await stock(page, 1);
-    await page.getByRole('button', { name: 'Mouvements', exact: true }).click();
-    await page.getByRole('row').filter({ hasText: sku }).first().waitFor();
+    const [historyResponse] = await Promise.all([
+      page.waitForResponse(r => r.url().includes('/api/movements?productId=') && r.ok()),
+      page.getByRole('button', { name: 'Voir les mouvements de '+sku, exact: true }).click(),
+    ]);
+    const movements = await historyResponse.json();
+    assert.ok(movements.length >= 3 && movements.every(m => m.sku === sku), 'API returns only the selected product');
+    assert.ok(movements.some(m => m.type === 'RESERVED') && movements.some(m => m.type === 'CANCELLED'), 'Stock reservation and restoration are both recorded');
+    await page.getByRole('heading', { name: 'Historique des mouvements', exact: true }).waitFor();
+    await page.getByRole('cell', { name: 'Réservation', exact: true }).waitFor();
+    await page.getByRole('cell', { name: 'Annulée', exact: true }).waitFor();
+    assert.equal(await page.getByRole('cell', { name: secondSku, exact: true }).count(),0);
+    await page.getByRole('button', { name: 'Tous les mouvements', exact: true }).click();
+    await page.getByRole('cell', { name: secondSku, exact: true }).waitFor();
+    await page.getByLabel('Filtrer par produit').selectOption({label:secondSku+' · Étagère haute'});
+    await page.getByRole('cell', { name: secondSku, exact: true }).waitFor();
+    assert.equal(await page.getByRole('cell', { name: sku, exact: true }).count(),0);
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Mobile canvas must not overflow');
     if (capture) await page.screenshot({ path: capture + '/03-mobile.png', fullPage: true });
